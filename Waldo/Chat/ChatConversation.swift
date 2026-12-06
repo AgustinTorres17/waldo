@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import CoreGraphics
 import Foundation
 
@@ -251,3 +253,5 @@ enum ChatPrompts {
         """
     }
 }
+
+#endif

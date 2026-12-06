@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import AppKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -53,3 +55,5 @@ enum ImageImport {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).flatMap { ChatImage($0) }
     }
 }
+
+#endif

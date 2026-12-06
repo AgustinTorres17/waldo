@@ -30,6 +30,7 @@ enum PromptFormatter {
     }
 }
 
+#if !WALDO_LITE
 extension PromptFormatter {
     /// What the model writes next in a chat.
     enum ChatStep {
@@ -70,9 +71,12 @@ extension PromptFormatter {
             return (prompt, .answer)
         }
     }
+}
+#endif
 
+extension PromptFormatter {
     /// Qwen3.5's generation prompt with thinking turned off.
-    private static var assistantStart: String { "<|im_start|>assistant\n<think>\n\n</think>\n\n" }
+    fileprivate static var assistantStart: String { "<|im_start|>assistant\n<think>\n\n</think>\n\n" }
     /// With thinking on: the model writes its reasoning, closes it with </think>, then answers.
-    private static var thinkingStart: String { "<|im_start|>assistant\n<think>\n" }
+    fileprivate static var thinkingStart: String { "<|im_start|>assistant\n<think>\n" }
 }

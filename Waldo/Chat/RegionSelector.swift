@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import AppKit
 
 /// Lets the user drag a rectangle over the screen. Every screen gets a dimmed
@@ -172,3 +174,5 @@ private final class OverlayView: NSView {
         text.draw(at: NSPoint(x: box.minX + 6, y: box.minY + 3), withAttributes: attributes)
     }
 }
+
+#endif

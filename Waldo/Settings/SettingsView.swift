@@ -72,28 +72,16 @@ struct SettingsPaneView: View {
     }
 }
 
-/// Settings' sidebar: back to the chats, then the panes.
+/// Settings' sidebar: back to the chats (none in Waldo Lite), then the panes.
 struct SettingsSidebar: View {
     @Binding var selection: SettingsPane
-    let onBack: () -> Void
+    let onBack: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Button(action: onBack) {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 11, weight: .semibold))
-                    Text("Chats")
-                        .font(.system(size: 12.5, weight: .medium))
-                }
-                .foregroundStyle(Theme.secondaryText)
-                .padding(.horizontal, 7)
-                .frame(height: 28)
-                .contentShape(Rectangle())
+            if let onBack {
+                backButton(onBack)
             }
-            .buttonStyle(.plain)
-            .help("Back to your chats")
-            .padding(.bottom, 8)
             ForEach(SettingsPane.allCases) { item in
                 SidebarItem(page: item, isSelected: selection == item) { selection = item }
             }
@@ -109,6 +97,24 @@ struct SettingsSidebar: View {
         .frame(maxHeight: .infinity)
         .surface(.sidebar)
         .overlay(alignment: .top) { WindowDragArea().frame(height: 40) }
+    }
+
+    private func backButton(_ onBack: @escaping () -> Void) -> some View {
+        Button(action: onBack) {
+            HStack(spacing: 6) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("Chats")
+                    .font(.system(size: 12.5, weight: .medium))
+            }
+            .foregroundStyle(Theme.secondaryText)
+            .padding(.horizontal, 7)
+            .frame(height: 28)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Back to your chats")
+        .padding(.bottom, 8)
     }
 }
 
@@ -153,7 +159,7 @@ struct AppSignature: View {
                 .interpolation(.high)
                 .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Waldo")
+                Text(Edition.appName)
                     .font(Theme.display(13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                 Text("Version \(Self.version) · On-device")
@@ -164,6 +170,7 @@ struct AppSignature: View {
     }
 }
 
+#if !WALDO_LITE
 private struct ChatsRow: View {
     @ObservedObject var library: ChatLibrary
     @State private var confirming = false
@@ -181,6 +188,7 @@ private struct ChatsRow: View {
         }
     }
 }
+#endif
 
 private struct GeneralSettingsView: View {
     let model: AppModel
@@ -189,7 +197,7 @@ private struct GeneralSettingsView: View {
     @ObservedObject var launchAtLogin: LaunchAtLogin
 
     var body: some View {
-        SettingsPage(title: "General", subtitle: "Language, appearance, and how Waldo starts.") {
+        SettingsPage(title: "General", subtitle: "Language, appearance, and how \(Edition.appName) starts.") {
             SettingsSection(title: "Appearance") {
                 HStack(spacing: 12) {
                     ForEach(AppTheme.allCases) { theme in
@@ -206,13 +214,16 @@ private struct GeneralSettingsView: View {
                             detail: "Text in another language is translated into this one. Text already in it is corrected. Apps can have their own in Modes › Per app.") {
                     MonoMenuPicker(selection: $settings.targetLanguage, options: TargetLanguage.allCases) { $0.displayName }
                 }
+                #if !WALDO_LITE
                 SettingsDivider()
                 SettingsRow(title: "Explanation language",
                             detail: "Chats and explanations are answered in this language. A message in another language is answered in that one.") {
                     MonoMenuPicker(selection: $settings.chatLanguage, options: TargetLanguage.allCases) { $0.displayName }
                 }
+                #endif
             }
 
+            #if !WALDO_LITE
             SettingsSection(title: "Web search",
                             footer: "Turn it on with the globe button in a chat. Only the search query the model writes leaves your Mac, never your capture or your messages.") {
                 SettingsRow(title: "Search with",
@@ -238,10 +249,11 @@ private struct GeneralSettingsView: View {
                             footer: "Chats and their captures are saved only on this Mac, in ~/Library/Application Support/Waldo/Chats.") {
                 ChatsRow(library: model.library)
             }
+            #endif
 
             SettingsSection(title: "Startup") {
                 SettingsRow(title: "Show in menu bar",
-                            detail: "An icon at the top of the screen with Waldo's status, modes and quick actions.") {
+                            detail: "An icon at the top of the screen with \(Edition.appName)'s status, modes and quick actions.") {
                     Toggle(isOn: $settings.showsMenuBarIcon) { EmptyView() }
                         .toggleStyle(.mono)
                 }
@@ -249,7 +261,7 @@ private struct GeneralSettingsView: View {
                 SettingsRow(title: "Open at login",
                             detail: launchAtLogin.needsApproval
                                 ? "Turned off in System Settings › General › Login Items. Turn it on there."
-                                : "Waldo starts in the background when you log in; open its window from the Dock.") {
+                                : "\(Edition.appName) starts in the background when you log in; open its window from the Dock.") {
                     if launchAtLogin.needsApproval {
                         Button("Open Login Items…") { launchAtLogin.openLoginItems() }
                             .buttonStyle(.monoSecondary)
@@ -436,7 +448,7 @@ private struct ThemeMiniature: View {
 
 private struct HotkeySettingsView: View {
     var body: some View {
-        SettingsPage(title: "Hotkeys", subtitle: "Run Waldo from anywhere, without the popup.") {
+        SettingsPage(title: "Hotkeys", subtitle: "Run \(Edition.appName) from anywhere, without the popup.") {
             SettingsSection(title: "Translate / Correct") {
                 SettingsRow(title: "Whole field", detail: "Selects everything in the focused field (⌘A) first.") {
                     KeyboardShortcuts.Recorder(for: .replaceField)
@@ -455,6 +467,7 @@ private struct HotkeySettingsView: View {
                     KeyboardShortcuts.Recorder(for: .rephraseSelection)
                 }
             }
+            #if !WALDO_LITE
             SettingsSection(title: "Chat",
                             footer: "Chats run on the downloaded model. Captures need its vision add-on (Settings › Engine) and Screen Recording permission.") {
                 SettingsRow(title: "New chat", detail: "Ask anything; add captures from the chat.") {
@@ -471,6 +484,7 @@ private struct HotkeySettingsView: View {
                     KeyboardShortcuts.Recorder(for: .explainWholeScreen)
                 }
             }
+            #endif
             SettingsSection(title: "Undo",
                             footer: "Hotkeys replace the text directly, without a preview. The popup shows the text as it's written.") {
                 SettingsRow(title: "Undo last replacement",

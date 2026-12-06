@@ -59,6 +59,7 @@ final class EngineSelector {
         return (engine, nil)
     }
 
+    #if !WALDO_LITE
     /// The engine for chats, which always use the downloaded model (with its vision
     /// add-on for captures), whatever handles text. Nil with a reason when it can't run.
     func chatEngine(needsVision: Bool) async -> (engine: LlamaCppEngine?, reason: String?) {
@@ -68,6 +69,7 @@ final class EngineSelector {
         }
         return (llamaCpp, nil)
     }
+    #endif
 
     /// Short text for the menu.
     func statusDescription() async -> String {

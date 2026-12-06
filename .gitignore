@@ -9,6 +9,7 @@ DerivedData/
 
 # Swift Package Manager
 .build/
+.build-lite/
 .swiftpm/
 Package.resolved
 

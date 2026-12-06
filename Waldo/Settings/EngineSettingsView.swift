@@ -7,7 +7,7 @@ struct EngineSettingsView: View {
     private static let idleChoices = [30, 60, 120, 300, 600, 1_800]
 
     var body: some View {
-        SettingsPage(title: "Engine", subtitle: "The model that runs on this Mac. Your text never leaves it, except the web searches you turn on in Explain.") {
+        SettingsPage(title: "Engine", subtitle: Self.subtitle) {
             SettingsSection(title: "Inference") {
                 SettingsRow(title: "Engine", detail: settings.engineMode.detail) {
                     MonoMenuPicker(selection: $settings.engineMode, options: EngineMode.allCases) { $0.title }
@@ -30,6 +30,7 @@ struct EngineSettingsView: View {
                 }
             }
 
+            #if !WALDO_LITE
             SettingsSection(title: "Vision add-ons",
                             footer: "Explain uses the chosen model plus its vision add-on to read what you capture on screen.") {
                 ForEach(Array(ModelCatalog.projectors.enumerated()), id: \.element.id) { index, projector in
@@ -46,6 +47,7 @@ struct EngineSettingsView: View {
                              delete: { models.delete(projector) })
                 }
             }
+            #endif
 
             SettingsSection(title: "Memory") {
                 SettingsRow(title: "Unload after",
@@ -56,6 +58,12 @@ struct EngineSettingsView: View {
         }
         .onAppear(perform: models.refresh)
     }
+
+    #if WALDO_LITE
+    private static let subtitle = "The model that runs on this Mac. Your text never leaves it."
+    #else
+    private static let subtitle = "The model that runs on this Mac. Your text never leaves it, except the web searches you turn on in Explain."
+    #endif
 
     private static func idleTitle(_ seconds: Int) -> String {
         seconds < 60 ? "\(seconds) seconds" : seconds == 60 ? "1 minute" : "\(seconds / 60) minutes"

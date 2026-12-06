@@ -9,7 +9,11 @@ make run                       # build, sign, open build/Waldo.app
 make install                   # copy it to /Applications
 make test                      # unit tests; slow and heavy on the CPU
 make test WALDO_EVAL=1         # prompt quality eval; needs the Qwen3.5 4B model
+make run-lite                  # Waldo Lite: same, without chat, Explain or web search
+make install-lite              # copy Waldo Lite.app to /Applications
 ```
+
+Waldo Lite is built from the same code with the `WALDO_LITE` flag; code for chats, Explain and web search sits inside `#if !WALDO_LITE` and isn't compiled into it. `Edition.appName` gives the app's name. When you add something chat-only, keep it behind that flag and check that `make app LITE=1` still builds.
 
 Only Command Line Tools are required. Never add a dependency on Xcode.
 

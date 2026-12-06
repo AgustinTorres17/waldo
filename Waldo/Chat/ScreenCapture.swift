@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import AppKit
 import ScreenCaptureKit
 
@@ -49,3 +51,5 @@ enum ScreenCapture {
         }
     }
 }
+
+#endif

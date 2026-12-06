@@ -14,8 +14,10 @@ final class AppModel: ObservableObject {
     private let processor = TextProcessor()
     private var hotkeys: HotkeyManager?
     private lazy var popup = PopupController(app: self)
+    #if !WALDO_LITE
     private(set) lazy var library = ChatLibrary(app: self)
-    /// What Waldo's window shows: the chats, or a Settings pane.
+    #endif
+    /// What Waldo's window shows: the chats, or a Settings pane (Lite: always Settings).
     let route = WindowRoute()
     private lazy var mainWindow = MainWindowController(app: self)
     private lazy var selectionMonitor = SelectionMonitor(app: self, popup: popup)
@@ -41,12 +43,17 @@ final class AppModel: ObservableObject {
         automationQuietUntil = .now + .milliseconds(400)
     }
 
-    private let onboardingWindow = HostedWindowController(title: "Welcome to Waldo", fullSizeContent: true)
+    private let onboardingWindow = HostedWindowController(title: "Welcome to \(Edition.appName)", fullSizeContent: true)
     private var cancellables: Set<AnyCancellable> = []
     private var prewarmTask: Task<Void, Never>?
 
     func launch() {
         AXElement.configureTimeout()
+        #if WALDO_LITE
+        hotkeys = HotkeyManager(flow: HotkeyFlow(model: self), undo: { [weak self] in
+            Task { await self?.undoLastReplacement() }
+        })
+        #else
         hotkeys = HotkeyManager(flow: HotkeyFlow(model: self), undo: { [weak self] in
             Task { await self?.undoLastReplacement() }
         }, explain: { [weak self] wholeScreen in
@@ -54,6 +61,7 @@ final class AppModel: ObservableObject {
         }, newChat: { [weak self] in
             self?.startChat()
         })
+        #endif
 
         // Event-driven: refresh the menu's engine line when the mode changes (and once now).
         settings.$engineMode.map { _ in () }
@@ -158,11 +166,12 @@ final class AppModel: ObservableObject {
         popup.endHotkeyRun(error: error, note: note)
     }
 
-    // MARK: Chat
-
     func showMainWindow() {
         mainWindow.show()
     }
+
+    #if !WALDO_LITE
+    // MARK: Chat
 
     /// The app the user is in, unless it's Waldo itself.
     private var frontmostAppName: String? {
@@ -243,6 +252,7 @@ final class AppModel: ObservableObject {
     func endChat(_ id: UUID) {
         Task { [engineSelector] in await engineSelector.chatEngine(needsVision: false).engine?.endChat(id) }
     }
+    #endif
 
     /// A short message next to `anchor` that closes by itself.
     func flash(note: String, anchor: CGRect, isError: Bool = false) {

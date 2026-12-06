@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import AppKit
 import Foundation
 import os
@@ -79,3 +81,5 @@ struct ChatStore: Sendable {
         try? FileManager.default.removeItem(at: directory)
     }
 }
+
+#endif
