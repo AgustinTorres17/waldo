@@ -39,6 +39,7 @@ final class SettingsStore: ObservableObject {
         didSet { defaults.set(targetLanguage.rawValue, forKey: Key.targetLanguage) }
     }
 
+    #if !WALDO_LITE
     /// The language Explain answers in.
     @Published var chatLanguage: TargetLanguage {
         didSet { defaults.set(chatLanguage.rawValue, forKey: Key.chatLanguage) }
@@ -62,6 +63,7 @@ final class SettingsStore: ObservableObject {
     @Published var searXNGURL: String {
         didSet { defaults.set(searXNGURL, forKey: Key.searXNGURL) }
     }
+    #endif
 
     @Published var engineMode: EngineMode {
         didSet { defaults.set(engineMode.rawValue, forKey: Key.engineMode) }
@@ -182,13 +184,15 @@ final class SettingsStore: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         targetLanguage = defaults.string(forKey: Key.targetLanguage).flatMap(TargetLanguage.init) ?? .english
+        #if !WALDO_LITE
         chatLanguage = defaults.string(forKey: Key.chatLanguage).flatMap(TargetLanguage.init)
             ?? TargetLanguage.preferred ?? .english
         chatSearchesWeb = defaults.bool(forKey: Key.chatSearchesWeb)
         chatThinks = defaults.bool(forKey: Key.chatThinks)
-        showsMenuBarIcon = defaults.bool(forKey: Self.showsMenuBarIconKey)
         searchProvider = defaults.string(forKey: Key.searchProvider).flatMap(SearchProvider.init) ?? .duckDuckGo
         searXNGURL = defaults.string(forKey: Key.searXNGURL) ?? ""
+        #endif
+        showsMenuBarIcon = defaults.bool(forKey: Self.showsMenuBarIconKey)
         engineMode = defaults.string(forKey: Key.engineMode).flatMap(EngineMode.init) ?? .auto
         let idle = defaults.integer(forKey: Key.llamaIdleUnloadSeconds)
         llamaIdleUnloadSeconds = idle > 0 ? idle : 120

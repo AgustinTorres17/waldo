@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import Foundation
 
 /// One web result: what the model reads and the panel links to.
@@ -177,3 +179,5 @@ enum WebSearch {
         return result.replacingOccurrences(of: "&amp;", with: "&")
     }
 }
+
+#endif

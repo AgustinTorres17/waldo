@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// Waldo's window: saved chats on the left, the chat on the right. Closing it
-/// only hides it; the chats live in ChatLibrary.
+/// only hides it; the chats live in ChatLibrary. Waldo Lite's window is Settings.
 final class MainWindow: NSWindow {}
 
 /// What Waldo's window shows.
@@ -34,12 +34,16 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     }
 
     private func makeWindow() -> MainWindow {
+        #if WALDO_LITE
+        let view = MainView(app: app, settings: app.settings, route: app.route)
+        #else
         let view = MainView(app: app, library: app.library, settings: app.settings, route: app.route)
+        #endif
         let window = MainWindow(contentRect: CGRect(x: 0, y: 0, width: 1_000, height: 700),
                                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                                 backing: .buffered, defer: false)
         window.contentViewController = NSHostingController(rootView: view)
-        window.title = "Waldo"
+        window.title = Edition.appName
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.minSize = CGSize(width: 720, height: 480)
@@ -54,12 +58,21 @@ final class MainWindowController: NSObject, NSWindowDelegate {
 
 struct MainView: View {
     let app: AppModel
+    #if !WALDO_LITE
     @ObservedObject var library: ChatLibrary
+    #endif
     @ObservedObject var settings: SettingsStore
     @ObservedObject var route: WindowRoute
 
     var body: some View {
         HStack(spacing: 0) {
+            #if WALDO_LITE
+            let pane = route.settingsPane ?? .general
+            SettingsSidebar(selection: Binding(get: { pane }, set: { route.settingsPane = $0 }), onBack: nil)
+            Rectangle().fill(Theme.divider).frame(width: 1)
+            SettingsPaneView(model: app, settings: settings, permission: app.permission, models: app.models, pane: pane)
+                .overlay(alignment: .top) { WindowDragArea().frame(height: 28) }
+            #else
             if let pane = route.settingsPane {
                 SettingsSidebar(selection: Binding(get: { pane }, set: { route.settingsPane = $0 }),
                                 onBack: { route.settingsPane = nil })
@@ -73,6 +86,7 @@ struct MainView: View {
                     app.addCapture(wholeScreen: wholeScreen)
                 }
             }
+            #endif
         }
         .frame(minWidth: 720, minHeight: 480)
         .ignoresSafeArea()
@@ -82,6 +96,7 @@ struct MainView: View {
     }
 }
 
+#if !WALDO_LITE
 /// Search, New chat, the chats grouped by date, Settings.
 private struct ChatSidebar: View {
     @ObservedObject var library: ChatLibrary
@@ -233,6 +248,7 @@ struct ChatGroup {
         }
     }
 }
+#endif
 
 /// A title bar stand-in for content drawn under the transparent title bar:
 /// dragging moves the window, a double click does what System Settings says

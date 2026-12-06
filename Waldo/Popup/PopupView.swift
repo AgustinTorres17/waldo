@@ -71,8 +71,10 @@ struct PopupView: View {
                     .padding(.horizontal, 4)
                 actionButton("Translate / Correct", icon: "character.bubble.fill") { model.onProcess(.automatic) }
                 actionButton("Rephrase", icon: "wand.and.stars") { model.onProcess(.rephrase) }
+                #if !WALDO_LITE
                 actionButton("Ask", icon: "bubble.left.and.text.bubble.right") { model.onAsk() }
                     .help("Ask Waldo about the selected text")
+                #endif
                 closeButton
             }
             .padding(5)

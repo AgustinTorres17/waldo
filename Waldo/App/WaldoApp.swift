@@ -21,13 +21,15 @@ struct WaldoApp: App {
                     .keyboardShortcut(",")
             }
             CommandGroup(replacing: .newItem) {
+                #if !WALDO_LITE
                 Button("New Chat") { model.startChat() }
                     .keyboardShortcut("n")
                 Button("Explain Screen Region…") { model.startExplain() }
                 Button("Explain Whole Screen") { model.startExplain(wholeScreen: true) }
+                #endif
             }
             CommandGroup(after: .windowArrangement) {
-                Button("Waldo") { model.showMainWindow() }
+                Button(Edition.appName) { model.showMainWindow() }
                     .keyboardShortcut("0")
             }
         }
@@ -79,6 +81,6 @@ private struct MenuBarIcon: View {
 
     var body: some View {
         Image(systemName: state.isProcessing ? "ellipsis.bubble.fill" : "character.bubble")
-            .accessibilityLabel(state.isProcessing ? "Waldo is processing" : "Waldo")
+            .accessibilityLabel(state.isProcessing ? "\(Edition.appName) is processing" : Edition.appName)
     }
 }

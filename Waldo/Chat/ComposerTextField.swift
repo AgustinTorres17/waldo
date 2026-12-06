@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import AppKit
 import SwiftUI
 
@@ -98,3 +100,5 @@ struct ComposerTextField: NSViewRepresentable {
         }
     }
 }
+
+#endif

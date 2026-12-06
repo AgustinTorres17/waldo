@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import Foundation
 import llama
 
@@ -267,3 +269,5 @@ private extension Collection where Element: Equatable {
         return (0...(elements.count - sequence.count)).contains { Array(elements[$0..<($0 + sequence.count)]) == sequence }
     }
 }
+
+#endif

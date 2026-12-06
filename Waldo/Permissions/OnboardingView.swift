@@ -15,7 +15,7 @@ struct OnboardingView: View {
                     .interpolation(.high)
                     .frame(width: 84, height: 84)
                     .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
-                Text("Welcome to Waldo")
+                Text("Welcome to \(Edition.appName)")
                     .font(Theme.current == .editorial ? Theme.display(28, weight: .regular) : Theme.display(24, weight: .bold))
                     .foregroundStyle(Theme.text)
                 Text("Correct, translate and rephrase what you write, in any app.")
@@ -26,10 +26,10 @@ struct OnboardingView: View {
             .padding(.top, 44)
             .padding(.bottom, 24)
 
-            SettingsSection(title: "Waldo needs Accessibility access") {
+            SettingsSection(title: "\(Edition.appName) needs Accessibility access") {
                 feature(symbol: "text.bubble.fill", tint: Theme.rgb(0x0A84FF),
                         title: "The popup",
-                        detail: "Appears when you select text in another app. Waldo reads the selection and where it is on screen.")
+                        detail: "Appears when you select text in another app. \(Edition.appName) reads the selection and where it is on screen.")
                 SettingsDivider()
                 feature(symbol: "command", tint: Theme.rgb(0xFF375F),
                         title: "The hotkeys",
@@ -41,7 +41,7 @@ struct OnboardingView: View {
             }
 
             SettingsSection {
-                SettingsRow(title: "Open Waldo at login", detail: "It lives in the menu bar.") {
+                SettingsRow(title: "Open \(Edition.appName) at login", detail: "It lives in the menu bar.") {
                     Toggle(isOn: Binding(get: { launchAtLogin.isEnabled }, set: { launchAtLogin.set($0) })) { EmptyView() }
                         .toggleStyle(.mono)
                 }
@@ -88,7 +88,7 @@ struct OnboardingView: View {
             .font(.system(size: 12.5, weight: .medium))
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            Text("Click Open System Settings, then turn on Waldo in Privacy & Security › Accessibility. This window updates by itself.")
+            Text("Click Open System Settings, then turn on \(Edition.appName) in Privacy & Security › Accessibility. This window updates by itself.")
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

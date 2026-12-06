@@ -1,3 +1,5 @@
+// Not part of Waldo Lite (make app LITE=1).
+#if !WALDO_LITE
 import AppKit
 import os
 import SwiftUI
@@ -351,3 +353,5 @@ final class ChatLibrary: ObservableObject {
         save(chats[index])
     }
 }
+
+#endif

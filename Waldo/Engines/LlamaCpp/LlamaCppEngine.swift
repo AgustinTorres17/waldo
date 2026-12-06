@@ -12,15 +12,17 @@ actor LlamaCppEngine: InferenceEngine {
     private static let contextStep = 512
     private static let maxContext = 4_096
     private static let seed: UInt32 = 42
+    #if !WALDO_LITE
     /// Chat answers in detail; this is a long one (~50 s at 20 tokens/s).
     private static let maxChatOutput = 1_024
     /// An answer after thinking, which is often code or a long explanation. The
     /// reasoning has its own budget on top of this.
     private static let maxThinkingOutput = 4_096
-
-    private var model: ModelInfo?
     /// The model's vision projector, for captures in chats.
     private var vision: ModelInfo?
+    #endif
+
+    private var model: ModelInfo?
     private var idleUnloadSeconds = 120
     private var loaded: LoadedModel?
     private var unloadTask: Task<Void, Never>?
@@ -35,7 +37,9 @@ actor LlamaCppEngine: InferenceEngine {
     /// The model to use (nil: none installed) and how long it may stay loaded unused.
     func configure(model: ModelInfo?, idleUnloadSeconds: Int) {
         self.idleUnloadSeconds = idleUnloadSeconds
+        #if !WALDO_LITE
         vision = model.flatMap(ModelCatalog.vision(for:))
+        #endif
         guard model != self.model else { return }
         self.model = model
         unload()
@@ -81,6 +85,7 @@ actor LlamaCppEngine: InferenceEngine {
         return output.text
     }
 
+    #if !WALDO_LITE
     // MARK: Chat
 
     /// Chat needs a downloaded model, whatever engine handles text; images also
@@ -111,6 +116,7 @@ actor LlamaCppEngine: InferenceEngine {
     func endChat(_ id: UUID) {
         loaded?.endChat(id)
     }
+    #endif
 
     private struct Plan {
         let prefix: [llama_token]
@@ -193,9 +199,11 @@ final class LoadedModel {
     let info: ModelInfo
     let model: OpaquePointer
     let vocab: OpaquePointer
+    #if !WALDO_LITE
     /// Loaded for the first chat with a capture (LlamaCppEngine+Chat.swift).
     var projector: VisionProjector?
     var chatSession: ChatSession?
+    #endif
     private var context: OpaquePointer?
     private var contextSize = 0
     /// Evaluated prefix states (system prompt + examples), most recent last.
@@ -215,8 +223,10 @@ final class LoadedModel {
     }
 
     deinit {
+        #if !WALDO_LITE
         chatSession = nil // both reference the model
         projector = nil
+        #endif
         if let context { llama_free(context) }
         llama_model_free(model)
     }

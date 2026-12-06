@@ -22,10 +22,12 @@ struct MenuContent: View {
             }
         }
         Divider()
-        Button("Open Waldo") { model.showMainWindow() }
+        Button("Open \(Edition.appName)") { model.showMainWindow() }
+        #if !WALDO_LITE
         Button("New Chat") { model.startChat() }
         Button("Explain Screen Region…") { model.startExplain() }
         Button("Explain Whole Screen") { model.startExplain(wholeScreen: true) }
+        #endif
         Button("Undo Last Replacement") { Task { await model.undoLastReplacement() } }
             .disabled(!state.canUndoReplacement)
         Toggle("Show Popup on Selection", isOn: $settings.popupEnabled)
@@ -35,7 +37,7 @@ struct MenuContent: View {
         Divider()
         Button("Settings…") { model.openSettings() }
             .keyboardShortcut(",")
-        Button("Quit Waldo") { NSApplication.shared.terminate(nil) }
+        Button("Quit \(Edition.appName)") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }
