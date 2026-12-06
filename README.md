@@ -13,6 +13,10 @@ Correct, translate and rephrase what you write, in any app on your Mac. Waldo ru
 - **Chat** with Waldo about selected text, images or anything on screen, with optional web search.
 - **Hotkeys** for everything, and undo for the last replacement.
 
+### Waldo Lite
+
+Waldo Lite is the same app with only the writing tools: correct, translate and rephrase, with the popup, hotkeys, themes, modes and glossary. The chat, screen captures and web search aren't built into it, so only the model download ever leaves your Mac. It's a good fit for a work computer. To get it, use `make install-lite` and `make open-lite` in step 2 below. It's a separate app, so you can have both.
+
 ## Install
 
 You need a Mac with Apple silicon, macOS 13.3 or later, at least 8 GB of memory, and about 4 GB of free disk space. Waldo has been tested on macOS 26; earlier versions should work but haven't been tried.
@@ -32,7 +36,7 @@ make install
 make open
 ```
 
-Waldo goes to `/Applications`, or to `Applications` in your home folder if your user isn't an administrator.
+Waldo goes to `/Applications`, or to `Applications` in your home folder if your user isn't an administrator. For Waldo Lite, run `make install-lite` and `make open-lite` instead of the last two lines.
 
 **3. Allow Accessibility.** Waldo asks for it when it opens: turn it on in System Settings › Privacy & Security › Accessibility. Waldo needs it to read your selection and replace the text.
 
@@ -42,6 +46,7 @@ Waldo goes to `/Applications`, or to `Applications` in your home folder if your 
 |---|---|---|
 | Qwen3.5 4B | 2.7 GB | Macs with 16 GB of memory or more |
 | Qwen3.5 2B | 1.4 GB | Macs with 8 GB of memory |
+| Qwen3.5 9B (Waldo Lite only) | 6.6 GB | Macs with 24 GB of memory or more |
 
 Reading screenshots needs one extra download, and macOS asks for Screen Recording permission the first time you capture the screen. On macOS 26 with Apple Intelligence, Waldo can also use Apple's on-device model.
 
@@ -54,6 +59,8 @@ make install
 tccutil reset Accessibility com.agustintorres.waldo
 make open
 ```
+
+For Waldo Lite: `make install-lite`, `tccutil reset Accessibility com.agustintorres.waldo.lite`, `make open-lite`.
 
 Allow Accessibility again when Waldo asks. macOS forgets the permission after each build, unless you have an Apple Development certificate in your keychain.
 
@@ -68,9 +75,9 @@ Select text in any app and the popup appears. Or use a hotkey:
 | Rephrase the whole field | ⌥⌘R |
 | Rephrase the selection | ⌥⇧⌘R |
 | Undo the last replacement | ⌥⌘Z |
-| New chat | ⌥⌘K |
-| Capture a region and ask | ⌥⌘E |
-| Capture the whole screen and ask | ⌥⇧⌘E |
+| New chat (Waldo only) | ⌥⌘K |
+| Capture a region and ask (Waldo only) | ⌥⌘E |
+| Capture the whole screen and ask (Waldo only) | ⌥⇧⌘E |
 
 You can change them in Settings › Hotkeys.
 
